@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ExtensionManifest Version="7.0" ExtensionBundleId="com.browserpanel.extension"
-  ExtensionBundleVersion="1.0.0" ExtensionBundleName="Browser Panel">
+  ExtensionBundleVersion="1.0.0" ExtensionBundleName="SMBrowser">
   <ExtensionList>
     <Extension Id="com.browserpanel.panel" Version="1.0.0"/>
   </ExtensionList>
@@ -31,7 +31,7 @@
         </Lifecycle>
         <UI>
           <Type>Panel</Type>
-          <Menu>Browser Panel</Menu>
+          <Menu>SMBrowser</Menu>
           <Geometry>
             <Size>
               <Height>600</Height>
@@ -43,6 +43,12 @@
             </MinSize>
           </Geometry>
         </UI>
+        <Network>
+          <DomainList>
+            <Domain>https://raw.githubusercontent.com</Domain>
+            <Domain>https://github.com</Domain>
+          </DomainList>
+        </Network>
       </DispatchInfo>
     </Extension>
   </DispatchInfoList>
