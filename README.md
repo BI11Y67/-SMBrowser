@@ -12,7 +12,8 @@
 - Bookmark bar with add/remove
 - Google search fallback for non-URL queries
 - New Tab page with quick links
-- Optional **update banner** when a newer release is published (see **Updates** below)
+- Optional **update dialog** when a newer release is published (see **Updates** below)
+- **Open in system browser** for the current URL (helps with Google Sheets and sites that complain about an old embedded browser)
 
 ---
 
@@ -62,28 +63,25 @@ Copy this entire project folder there and keep the folder name **`BrowserPanel`*
 
 ## 🔄 Updates & `version.json`
 
-The panel can check for newer releases **at most once per 24 hours** (cached in `localStorage`). It compares your installed version from `CSXS/manifest.xml` (`ExtensionBundleVersion`) to a **`version.json`** file hosted on GitHub.
+The panel checks GitHub **at most once per 24 hours** (cached in `localStorage`). It compares **`ExtensionBundleVersion`** in `CSXS/manifest.xml` to the **`version`** field in **`version.json`**. If the remote version is **newer**, a **modal** appears with **Download update** (opens `downloadUrl`) and **Not now** (dismisses that version until you publish a higher version).
 
-1. **Publish `version.json`** on your default branch (this repo includes a template at the root):
+### Your workflow (publisher)
 
-   ```json
-   {
-     "version": "1.2.0",
-     "downloadUrl": "https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest"
-   }
-   ```
+1. Bump **`ExtensionBundleVersion`** (and the inner `Extension` `Version`) in **`CSXS/manifest.xml`** in the ZIP you ship.
+2. Commit and push the same release number (or higher) into root **`version.json`** on your default branch so **`version`** is greater than what users already installed.
+3. Set **`downloadUrl`** to your **GitHub Releases** page or a direct **ZIP** link.
+4. Ensure **`VERSION_CHECK_URL`** in `index.html` is the **raw** file URL, e.g.  
+   `https://raw.githubusercontent.com/BI11Y67/-SMBrowser/main/version.json`  
+   (not a `github.com/.../blob/...` page).
 
-   Use [semver](https://semver.org/) (`major.minor.patch`). Set `downloadUrl` to your **GitHub Releases** page or a direct ZIP URL.
+### User workflow
 
-2. **Point the panel at your file:** in `index.html`, set `VERSION_CHECK_URL` to the raw GitHub URL, for example:
+1. When the dialog appears, click **Download update** and get the new ZIP (or installer) from your release.
+2. **Quit Premiere Pro.**
+3. Replace the extension folder under Adobe **CEP** `extensions` (e.g. **BrowserPanel**) with the new contents.
+4. **Restart Premiere** and open **Window → Extensions → SMBrowser** again.
 
-   `https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO/main/version.json`
-
-3. **Network access:** `CSXS/manifest.xml` includes a `<Network><DomainList>` allowlist for `raw.githubusercontent.com` and `github.com`. If you host `version.json` elsewhere, add that origin under `<DomainList>`.
-
-4. **Offline / errors:** Failed checks fail silently (no error UI).
-
-5. **Dismiss:** The banner can be dismissed for that version; a newer `version` in `version.json` will show again.
+Failed checks show no UI. If you host `version.json` elsewhere, add that host to `<DomainList>` in `manifest.xml`.
 
 ---
 
@@ -102,5 +100,7 @@ BrowserPanel/
 
 ## 📝 Notes
 
-- Some sites (Google, YouTube, etc.) **block embedding in iframes** (`X-Frame-Options` / CSP)—that is a normal web security rule, not a bug in SMBrowser. Use the search bar / direct URLs as needed.
-- Best for docs, Wikipedia, PM tools, and other sites that allow framing.
+- **Telegram (reporting):** A default bookmark **Report issue (Telegram)** points at `https://t.me/bi111y67` (change **`TELEGRAM_REPORT_URL`** at the top of the script in `index.html` if needed). Users can **remove** it like any other bookmark; no site opens on launch.
+- **Embedded “update your browser”:** Premiere’s CEP browser is older than desktop Chrome. This build sets a **modern User-Agent** via `CEFCommandLine` in `manifest.xml` and adds **↗** (open current page in **system browser**) in the toolbar for sites like **Google Sheets** that still block or nag in the iframe.
+- **Bookmarks / theme storage:** Data is saved to `localStorage` and mirrored to **`smbrowser-storage.json`** in the extension folder when CEP file APIs are available.
+- Some sites still **block iframes** or break inside embedded browsers—that is a normal web security / compatibility limit, not specific to SMBrowser.

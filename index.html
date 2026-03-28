@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -7,7 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-  :root {
+  :root,
+  html[data-theme="dark"] {
     --bg:        #1a1a1f;
     --surface:   #22222a;
     --surface2:  #2a2a35;
@@ -16,9 +17,26 @@
     --accent2:   #ff6a9d;
     --text:      #e8e8f0;
     --muted:     #888899;
+    --tab-hover: #2e2e3d;
+    --nav-btn-hover-bg: var(--surface2);
+    --bm-del-bg: rgba(255,80,80,0.15);
     --tab-h:     36px;
     --bar-h:     44px;
     --radius:    8px;
+  }
+
+  html[data-theme="light"] {
+    --bg:        #ececf2;
+    --surface:   #ffffff;
+    --surface2:  #e4e4ee;
+    --border:    #c4c4d4;
+    --accent:    #5b4ae0;
+    --accent2:   #d9487a;
+    --text:      #1a1a24;
+    --muted:     #5c5c6e;
+    --tab-hover: #dad8e8;
+    --nav-btn-hover-bg: #dddce8;
+    --bm-del-bg: rgba(200,60,60,0.18);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,44 +52,88 @@
     font-size: 13px;
   }
 
-  /* ── UPDATE BANNER ── */
-  .update-banner {
+  /* UPDATE MODAL */
+  .update-modal {
     display: none;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    padding: 8px 12px;
-    background: linear-gradient(90deg, rgba(124,106,255,0.22), rgba(255,106,157,0.12));
-    border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
-    font-size: 12px;
-    color: var(--text);
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    padding: 16px;
   }
-  .update-banner.is-visible { display: flex; }
-  .update-banner-msg { flex: 1; min-width: 0; text-align: center; }
-  .update-banner-link {
-    color: var(--accent);
-    font-weight: 500;
-    text-decoration: none;
-    white-space: nowrap;
+  .update-modal.is-open { display: block; }
+  .update-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 10, 18, 0.55);
   }
-  .update-banner-link:hover { text-decoration: underline; }
-  .update-banner-dismiss {
-    width: 26px; height: 26px;
-    border-radius: 6px;
+  html[data-theme="light"] .update-modal-backdrop {
+    background: rgba(30, 30, 45, 0.35);
+  }
+  .update-modal-box {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    width: calc(100% - 32px);
+    max-width: 400px;
+    width: 100%;
+    background: var(--surface);
     border: 1px solid var(--border);
-    background: var(--surface2);
-    color: var(--muted);
-    cursor: pointer;
-    font-size: 16px;
-    line-height: 1;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
+    border-radius: var(--radius);
+    padding: 18px 20px 16px;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.35);
   }
-  .update-banner-dismiss:hover { color: var(--text); border-color: var(--accent); }
+  .update-modal-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .update-modal-body {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .update-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  #update-modal-download {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  #update-modal-download:hover { opacity: 0.9; }
+  #update-modal-download:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  #update-modal-dismiss {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  #update-modal-dismiss:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
 
-  /* ── TAB BAR ── */
+  /* â”€â”€ TAB BAR â”€â”€ */
   #tab-bar {
     display: flex;
     align-items: flex-end;
@@ -109,7 +171,7 @@
     border-bottom-color: var(--surface);
     z-index: 2;
   }
-  .tab:hover:not(.active) { background: #2e2e3d; }
+  .tab:hover:not(.active) { background: var(--tab-hover); }
 
   .tab-favicon {
     width: 14px; height: 14px;
@@ -157,7 +219,7 @@
   }
   #new-tab-btn:hover { border-color: var(--accent); color: var(--accent); }
 
-  /* ── NAV BAR ── */
+  /* â”€â”€ NAV BAR â”€â”€ */
   #nav-bar {
     display: flex;
     align-items: center;
@@ -180,7 +242,7 @@
     transition: background 0.15s, color 0.15s;
     flex-shrink: 0;
   }
-  .nav-btn:hover:not(:disabled) { background: var(--surface2); color: var(--text); }
+  .nav-btn:hover:not(:disabled) { background: var(--nav-btn-hover-bg); color: var(--text); }
   .nav-btn:disabled { opacity: 0.3; cursor: default; }
 
   #url-form {
@@ -226,7 +288,26 @@
   }
   #go-btn:hover { opacity: 0.85; }
 
-  /* ── BOOKMARKS BAR ── */
+  #theme-toggle {
+    min-width: 30px; height: 30px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    padding: 0 8px;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  #theme-toggle:hover {
+    background: var(--nav-btn-hover-bg);
+    color: var(--text);
+    border-color: var(--accent);
+  }
+
+  /* â”€â”€ BOOKMARKS BAR â”€â”€ */
   #bm-bar {
     display: flex;
     align-items: center;
@@ -270,7 +351,7 @@
   .bm-del {
     width: 13px; height: 13px;
     border-radius: 50%;
-    background: rgba(255,80,80,0.15);
+    background: var(--bm-del-bg);
     border: none; color: #ff6464;
     font-size: 10px; cursor: pointer;
     display: none; align-items: center; justify-content: center;
@@ -292,7 +373,7 @@
   }
   #add-bm-btn:hover { border-color: var(--accent2); color: var(--accent2); }
 
-  /* ── WEBVIEW AREA ── */
+  /* â”€â”€ WEBVIEW AREA â”€â”€ */
   #webview-wrap {
     flex: 1;
     position: relative;
@@ -309,7 +390,7 @@
   }
   webview.active, iframe.tab-frame.active { display: block; }
 
-  /* ── NEW TAB PAGE ── */
+  /* â”€â”€ NEW TAB PAGE â”€â”€ */
   .newtab-page {
     display: none;
     position: absolute;
@@ -360,7 +441,7 @@
     letter-spacing: 0.03em;
   }
 
-  /* ── STATUS BAR ── */
+  /* â”€â”€ STATUS BAR â”€â”€ */
   #status-bar {
     display: flex; align-items: center; gap: 8px;
     padding: 3px 12px;
@@ -381,10 +462,16 @@
 </head>
 <body>
 
-<div id="update-banner" class="update-banner" role="status" aria-live="polite">
-  <span id="update-banner-msg" class="update-banner-msg"></span>
-  <a id="update-banner-link" class="update-banner-link" href="#" style="display:none">Download</a>
-  <button type="button" id="update-banner-dismiss" class="update-banner-dismiss" title="Dismiss" aria-label="Dismiss update notice">×</button>
+<div id="update-modal" class="update-modal" aria-hidden="true">
+  <div class="update-modal-backdrop"></div>
+  <div class="update-modal-box" role="dialog" aria-labelledby="update-modal-title" aria-modal="true">
+    <h2 id="update-modal-title" class="update-modal-title">Update available</h2>
+    <p id="update-modal-body" class="update-modal-body"></p>
+    <div class="update-modal-actions">
+      <button type="button" id="update-modal-dismiss">Not now</button>
+      <button type="button" id="update-modal-download">Download update</button>
+    </div>
+  </div>
 </div>
 
 <!-- TAB BAR -->
@@ -398,23 +485,25 @@
   <button class="nav-btn" id="btn-back" title="Back" disabled>&#8592;</button>
   <button class="nav-btn" id="btn-fwd"  title="Forward" disabled>&#8594;</button>
   <button class="nav-btn" id="btn-reload" title="Reload">&#8635;</button>
+  <button type="button" class="nav-btn" id="btn-external" title="Open current page in system browser" disabled>&#x2197;</button>
 
   <div id="url-form">
-    <span id="lock-icon">🔒</span>
-    <input id="url-input" type="text" placeholder="Search or enter address…" spellcheck="false"/>
+    <span id="lock-icon">ðŸ”’</span>
+    <input id="url-input" type="text" placeholder="Search or enter addressâ€¦" spellcheck="false"/>
   </div>
 
   <button id="go-btn">Go</button>
+  <button type="button" id="theme-toggle" title="Toggle light / dark theme" aria-label="Toggle theme">â—</button>
 </div>
 
 <!-- BOOKMARKS BAR -->
 <div id="bm-bar">
   <span id="bm-bar-label">Bookmarks</span>
-  <button id="add-bm-btn">＋ Add</button>
+  <button type="button" id="add-bm-btn" title="Save current page as bookmark">ï¼‹ Save page</button>
 </div>
 
 <!-- WEBVIEW AREA -->
-<div id="webview-wrap" id="frames-wrap"></div>
+<div id="webview-wrap"></div>
 
 <!-- STATUS BAR -->
 <div id="status-bar">
@@ -423,32 +512,196 @@
 </div>
 
 <script>
-// ── STATE ──────────────────────────────────────────────────────────────────
+// â”€â”€ STATE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 let tabs = [];
 let activeTabId = null;
-let bookmarks = JSON.parse(localStorage.getItem('bp_bookmarks') || '[]');
+let bookmarks = [];
+
+const STORAGE_FILE = 'smbrowser-storage.json';
+const LS_BOOKMARKS = 'bp_bookmarks';
+const LS_THEME = 'bp_theme';
+
+/** Change this if your Telegram username differs (t.me short link). Removable like any bookmark. */
+const TELEGRAM_REPORT_URL = 'https://t.me/bi111y67';
+
 const DEFAULT_BMS = [
-  { title: 'Google',   url: 'https://www.google.com',    icon: 'https://www.google.com/favicon.ico' },
-  { title: 'YouTube',  url: 'https://www.youtube.com',   icon: 'https://www.youtube.com/favicon.ico' },
-  { title: 'Wikipedia',url: 'https://en.wikipedia.org',  icon: 'https://en.wikipedia.org/favicon.ico' },
-  { title: 'GitHub',   url: 'https://github.com',        icon: 'https://github.com/favicon.ico' },
+  {
+    title: 'Report issue (Telegram)',
+    url: TELEGRAM_REPORT_URL,
+    icon: 'https://www.google.com/s2/favicons?sz=32&domain_url=' + encodeURIComponent(TELEGRAM_REPORT_URL),
+  },
+  { title: 'Google',    url: 'https://www.google.com',    icon: 'https://www.google.com/favicon.ico' },
+  { title: 'YouTube',   url: 'https://www.youtube.com',   icon: 'https://www.youtube.com/favicon.ico' },
+  { title: 'Wikipedia', url: 'https://en.wikipedia.org',  icon: 'https://en.wikipedia.org/favicon.ico' },
+  { title: 'GitHub',    url: 'https://github.com',        icon: 'https://github.com/favicon.ico' },
 ];
-if (!bookmarks.length) bookmarks = [...DEFAULT_BMS];
 
 const QUICK_LINKS = [
-  { label: 'Google',     url: 'https://www.google.com',    icon: '🔍' },
-  { label: 'YouTube',    url: 'https://www.youtube.com',   icon: '▶️' },
-  { label: 'Wikipedia',  url: 'https://en.wikipedia.org',  icon: '📖' },
-  { label: 'GitHub',     url: 'https://github.com',        icon: '🐙' },
-  { label: 'Gmail',      url: 'https://mail.google.com',   icon: '📧' },
-  { label: 'Drive',      url: 'https://drive.google.com',  icon: '💾' },
+  { label: 'Google',     url: 'https://www.google.com',    icon: 'ðŸ”' },
+  { label: 'YouTube',    url: 'https://www.youtube.com',   icon: 'â–¶ï¸' },
+  { label: 'Wikipedia',  url: 'https://en.wikipedia.org',  icon: 'ðŸ“–' },
+  { label: 'GitHub',     url: 'https://github.com',        icon: 'ðŸ™' },
+  { label: 'Gmail',      url: 'https://mail.google.com',   icon: 'ðŸ“§' },
+  { label: 'Drive',      url: 'https://drive.google.com',  icon: 'ðŸ’¾' },
 ];
 
 // ── HELPERS ────────────────────────────────────────────────────────────────
 function uid() { return Math.random().toString(36).slice(2); }
 
+function getCepFsEncoding() {
+  try {
+    if (typeof cep !== 'undefined' && cep.encoding && cep.encoding.UTF8 !== undefined)
+      return cep.encoding.UTF8;
+  } catch (e) {}
+  return 'UTF8';
+}
+
+function getExtensionDir() {
+  try {
+    if (window.__adobe_cep__ && typeof window.__adobe_cep__.getSystemPath === 'function') {
+      var pathType = 'extension';
+      var dir;
+      try {
+        dir = decodeURI(window.__adobe_cep__.getSystemPath(pathType));
+      } catch (e1) {
+        dir = decodeURI(window.__adobe_cep__.getSystemPath(4));
+      }
+      return dir;
+    }
+  } catch (e) {}
+  return null;
+}
+
+function getStorageFilePath() {
+  var dir = getExtensionDir();
+  if (!dir) return null;
+  var sep = dir.indexOf('\\') >= 0 ? '\\' : '/';
+  var end = dir.slice(-1);
+  if (end === '\\' || end === '/') return dir + STORAGE_FILE;
+  return dir + sep + STORAGE_FILE;
+}
+
+function readDiskStorage() {
+  if (typeof window.cep === 'undefined' || !window.cep.fs || typeof window.cep.fs.readFile !== 'function')
+    return null;
+  var path = getStorageFilePath();
+  if (!path) return null;
+  try {
+    var enc = getCepFsEncoding();
+    var r = window.cep.fs.readFile(path, enc);
+    if (!r) return null;
+    var err = r.err;
+    var ok;
+    if (typeof window.cep.fs.NO_ERROR !== 'undefined')
+      ok = (err === window.cep.fs.NO_ERROR);
+    else
+      ok = (err === 0 || err === undefined);
+    if (!ok) return null;
+    var raw = r.data;
+    if (!raw || typeof raw !== 'string') return null;
+    var data = JSON.parse(raw);
+    return data && typeof data === 'object' ? data : null;
+  } catch (e) { return null; }
+}
+
+function writeDiskStorage(payload) {
+  if (typeof window.cep === 'undefined' || !window.cep.fs || typeof window.cep.fs.writeFile !== 'function')
+    return false;
+  var path = getStorageFilePath();
+  if (!path) return false;
+  try {
+    var enc = getCepFsEncoding();
+    var json = JSON.stringify(payload);
+    var w = window.cep.fs.writeFile(path, json, enc);
+    var err = w.err;
+    if (typeof window.cep.fs.NO_ERROR !== 'undefined')
+      return err === window.cep.fs.NO_ERROR;
+    return err === 0;
+  } catch (e) { return false; }
+}
+
+function getThemeKey() {
+  return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+}
+
+function applyTheme(theme) {
+  var t = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem(LS_THEME, t); } catch (e) {}
+  var btn = document.getElementById('theme-toggle');
+  if (btn) {
+    btn.textContent = t === 'light' ? 'â—‘' : 'â—';
+    btn.title = t === 'light' ? 'Switch to dark theme' : 'Switch to light theme';
+  }
+}
+
+function persistAll() {
+  var theme = getThemeKey();
+  try {
+    localStorage.setItem(LS_BOOKMARKS, JSON.stringify(bookmarks));
+  } catch (e) {}
+  writeDiskStorage({
+    version: 1,
+    bookmarks: bookmarks,
+    theme: theme,
+    savedAt: Date.now(),
+  });
+}
+
+function ensureBookmarkIds(list) {
+  list.forEach(function (bm) {
+    if (!bm.id) bm.id = uid();
+  });
+}
+
+function loadBookmarksAndTheme() {
+  var disk = readDiskStorage();
+  if (disk && Array.isArray(disk.bookmarks)) {
+    bookmarks = disk.bookmarks;
+    ensureBookmarkIds(bookmarks);
+    if (disk.theme === 'light' || disk.theme === 'dark') applyTheme(disk.theme);
+    else {
+      try {
+        var lt = localStorage.getItem(LS_THEME);
+        if (lt === 'light' || lt === 'dark') applyTheme(lt);
+        else applyTheme('dark');
+      } catch (e2) { applyTheme('dark'); }
+    }
+    try { localStorage.setItem(LS_BOOKMARKS, JSON.stringify(bookmarks)); } catch (e3) {}
+    return;
+  }
+
+  try {
+    var raw = localStorage.getItem(LS_BOOKMARKS);
+    if (raw !== null) {
+      bookmarks = JSON.parse(raw);
+      if (!Array.isArray(bookmarks)) bookmarks = [];
+      ensureBookmarkIds(bookmarks);
+    } else {
+      bookmarks = DEFAULT_BMS.map(function (b) {
+        return { id: uid(), title: b.title, url: b.url, icon: b.icon };
+      });
+    }
+  } catch (e) {
+    bookmarks = DEFAULT_BMS.map(function (b) {
+      return { id: uid(), title: b.title, url: b.url, icon: b.icon };
+    });
+  }
+
+  try {
+    var th = localStorage.getItem(LS_THEME);
+    if (th === 'light' || th === 'dark') applyTheme(th);
+    else applyTheme('dark');
+  } catch (e4) {
+    applyTheme('dark');
+  }
+
+  persistAll();
+}
+
 function saveBookmarks() {
-  localStorage.setItem('bp_bookmarks', JSON.stringify(bookmarks));
+  ensureBookmarkIds(bookmarks);
+  persistAll();
 }
 
 function normalizeUrl(raw) {
@@ -459,7 +712,7 @@ function normalizeUrl(raw) {
   return 'https://www.google.com/search?q=' + encodeURIComponent(raw);
 }
 
-// ── DOM REFS ───────────────────────────────────────────────────────────────
+// â”€â”€ DOM REFS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const tabBar     = document.getElementById('tab-bar');
 const newTabBtn  = document.getElementById('new-tab-btn');
 const framesWrap = document.getElementById('webview-wrap');
@@ -472,13 +725,16 @@ const bmBar      = document.getElementById('bm-bar');
 const addBmBtn   = document.getElementById('add-bm-btn');
 const statusDot  = document.getElementById('status-dot');
 const statusText = document.getElementById('status-text');
-const updateBanner = document.getElementById('update-banner');
-const updateBannerMsg = document.getElementById('update-banner-msg');
-const updateBannerLink = document.getElementById('update-banner-link');
-const updateBannerDismiss = document.getElementById('update-banner-dismiss');
+const updateModal = document.getElementById('update-modal');
+const updateModalBody = document.getElementById('update-modal-body');
+const updateModalDownload = document.getElementById('update-modal-download');
+const updateModalDismiss = document.getElementById('update-modal-dismiss');
+const btnExternal = document.getElementById('btn-external');
 
-/** Replace YOUR_USERNAME/YOUR_REPO with your GitHub repo so the panel can fetch semver + download link. */
-const VERSION_CHECK_URL = 'https://github.com/BI11Y67/-SMBrowser/blob/main/version.json';
+/** Raw JSON URL (not github.com/.../blob/...). */
+const VERSION_CHECK_URL = 'https://raw.githubusercontent.com/BI11Y67/-SMBrowser/main/version.json';
+let pendingUpdateVersion = null;
+let pendingUpdateDownloadUrl = null;
 const LS_LAST_CHECK = 'smbrowser_last_version_check';
 const LS_DISMISSED = 'smbrowser_dismissed_remote_version';
 const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -525,6 +781,36 @@ async function getLocalExtensionVersion() {
   }
 }
 
+function showUpdateModal(versionLabel, downloadUrl) {
+  const norm = String(versionLabel || '').replace(/^v/i, '').trim();
+  pendingUpdateVersion = norm;
+  pendingUpdateDownloadUrl = downloadUrl && /^https?:\/\//i.test(downloadUrl) ? downloadUrl : null;
+  if (updateModalBody) {
+    updateModalBody.textContent =
+      'SMBrowser v' + norm + ' is available on GitHub. Download the release ZIP, then quit Premiere and replace the extension folder ' +
+      '(e.g. BrowserPanel under Adobe CEP extensions) with the new files. Restart Premiere when done.';
+  }
+  if (updateModalDownload) {
+    updateModalDownload.disabled = !pendingUpdateDownloadUrl;
+  }
+  if (updateModal) {
+    updateModal.classList.add('is-open');
+    updateModal.setAttribute('aria-hidden', 'false');
+  }
+}
+
+function hideUpdateModal(dismissForVersion) {
+  if (dismissForVersion && pendingUpdateVersion) {
+    localStorage.setItem(LS_DISMISSED, pendingUpdateVersion);
+  }
+  pendingUpdateVersion = null;
+  pendingUpdateDownloadUrl = null;
+  if (updateModal) {
+    updateModal.classList.remove('is-open');
+    updateModal.setAttribute('aria-hidden', 'true');
+  }
+}
+
 async function checkForUpdates() {
   const last = parseInt(localStorage.getItem(LS_LAST_CHECK) || '0', 10);
   if (Date.now() - last < CHECK_INTERVAL_MS) return;
@@ -550,34 +836,23 @@ async function checkForUpdates() {
   const dismissed = (localStorage.getItem(LS_DISMISSED) || '').trim();
   if (dismissed && dismissed === remoteNorm) return;
 
-  const short = remoteNorm;
-  updateBannerMsg.textContent = 'Update available — download v' + short;
-  if (downloadUrl && /^https?:\/\//i.test(downloadUrl)) {
-    updateBannerLink.href = downloadUrl;
-    updateBannerLink.style.display = '';
-  } else {
-    updateBannerLink.style.display = 'none';
-  }
-  updateBanner.classList.add('is-visible');
+  showUpdateModal(remoteNorm, downloadUrl);
 }
 
-updateBannerDismiss.addEventListener('click', () => {
-  updateBanner.classList.remove('is-visible');
-  const t = updateBannerMsg.textContent;
-  const m = t.match(/download\s+v([\d.]+)/i);
-  if (m) localStorage.setItem(LS_DISMISSED, m[1]);
-});
+if (updateModalDismiss) {
+  updateModalDismiss.addEventListener('click', () => hideUpdateModal(true));
+}
+if (updateModalDownload) {
+  updateModalDownload.addEventListener('click', () => {
+    if (pendingUpdateDownloadUrl) openExternalUrl(pendingUpdateDownloadUrl);
+  });
+}
+var updateBackdrop = updateModal && updateModal.querySelector('.update-modal-backdrop');
+if (updateBackdrop) {
+  updateBackdrop.addEventListener('click', () => hideUpdateModal(true));
+}
 
-updateBannerLink.addEventListener('click', (e) => {
-  if (updateBannerLink.style.display === 'none') return;
-  const href = updateBannerLink.getAttribute('href');
-  if (href && href !== '#' && /^https?:\/\//i.test(href)) {
-    e.preventDefault();
-    openExternalUrl(href);
-  }
-});
-
-// ── TABS ───────────────────────────────────────────────────────────────────
+// â”€â”€ TABS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function createTab(url) {
   const id = uid();
   const tab = { id, url: url || null, title: 'New Tab', history: [], histPos: -1 };
@@ -590,7 +865,7 @@ function createTab(url) {
   chip.innerHTML = `
     <img class="tab-favicon" src="" alt="" style="display:none"/>
     <span class="tab-title">New Tab</span>
-    <button class="tab-close" title="Close tab">×</button>`;
+    <button class="tab-close" title="Close tab">Ã—</button>`;
   chip.addEventListener('click', (e) => {
     if (!e.target.classList.contains('tab-close')) activateTab(id);
   });
@@ -611,14 +886,14 @@ function createTab(url) {
   ntPage.className = 'newtab-page';
   ntPage.dataset.id = id;
   ntPage.innerHTML = `
-    <div class="newtab-logo">🎬 <span>SMBrowser</span></div>
+    <div class="newtab-logo">ðŸŽ¬ <span>SMBrowser</span></div>
     <div class="quick-links">${QUICK_LINKS.map(q=>`
       <div class="ql-item" data-url="${q.url}">
         <div class="ql-icon">${q.icon}</div>
         <div class="ql-label">${q.label}</div>
       </div>`).join('')}
     </div>
-    <p class="newtab-hint">Paste a link above or search — stay inside Premiere ✌️</p>`;
+    <p class="newtab-hint">Paste a link above or search â€” stay inside Premiere âœŒï¸</p>`;
   ntPage.querySelectorAll('.ql-item').forEach(el => {
     el.addEventListener('click', () => navigateTo(id, el.dataset.url));
   });
@@ -627,6 +902,12 @@ function createTab(url) {
   activateTab(id);
   if (url) navigateTo(id, url);
   return id;
+}
+
+function syncExternalButton() {
+  const tab = tabs.find(t => t.id === activeTabId);
+  const has = !!(tab && tab.url && /^https?:\/\//i.test(tab.url));
+  if (btnExternal) btnExternal.disabled = !has;
 }
 
 function activateTab(id) {
@@ -655,6 +936,7 @@ function activateTab(id) {
     btnBack.disabled = tab.histPos <= 0;
     btnFwd.disabled  = tab.histPos >= tab.history.length - 1;
   }
+  syncExternalButton();
   setStatus('ok', tab && tab.url ? tab.url : 'New Tab');
 }
 
@@ -685,7 +967,7 @@ function navigateTo(id, rawUrl) {
   const frame = document.querySelector(`.tab-frame[data-id="${id}"]`);
   const ntPage = document.querySelector(`.newtab-page[data-id="${id}"]`);
 
-  setStatus('loading', 'Loading…');
+  setStatus('loading', 'Loadingâ€¦');
   if (frame) {
     frame.src = url;
     frame.onload = () => {
@@ -708,6 +990,7 @@ function navigateTo(id, rawUrl) {
     ntPage?.classList.remove('active');
     frame?.classList.add('active');
     urlInput.value = url;
+    syncExternalButton();
   }
   updateTabTitle(id, new URL(url).hostname);
   try {
@@ -727,7 +1010,7 @@ function updateTabFavicon(id, src) {
   if (img) { img.src = src; img.style.display = 'block'; }
 }
 
-// ── NAV CONTROLS ──────────────────────────────────────────────────────────
+// â”€â”€ NAV CONTROLS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 btnBack.addEventListener('click', () => {
   const tab = tabs.find(t => t.id === activeTabId);
   if (!tab || tab.histPos <= 0) return;
@@ -738,7 +1021,7 @@ btnBack.addEventListener('click', () => {
   urlInput.value = tab.url;
   btnBack.disabled = tab.histPos <= 0;
   btnFwd.disabled  = false;
-  setStatus('loading', 'Going back…');
+  setStatus('loading', 'Going backâ€¦');
 });
 
 btnFwd.addEventListener('click', () => {
@@ -751,17 +1034,24 @@ btnFwd.addEventListener('click', () => {
   urlInput.value = tab.url;
   btnFwd.disabled = tab.histPos >= tab.history.length - 1;
   btnBack.disabled = false;
-  setStatus('loading', 'Going forward…');
+  setStatus('loading', 'Going forwardâ€¦');
 });
 
 btnReload.addEventListener('click', () => {
   const tab = tabs.find(t => t.id === activeTabId);
   if (!tab || !tab.url) return;
   const frame = document.querySelector(`.tab-frame[data-id="${activeTabId}"]`);
-  if (frame) { frame.src = frame.src; setStatus('loading', 'Reloading…'); }
+  if (frame) { frame.src = frame.src; setStatus('loading', 'Reloadingâ€¦'); }
 });
 
-// ── URL BAR ────────────────────────────────────────────────────────────────
+if (btnExternal) {
+  btnExternal.addEventListener('click', () => {
+    const tab = tabs.find(t => t.id === activeTabId);
+    if (tab && tab.url) openExternalUrl(tab.url);
+  });
+}
+
+// â”€â”€ URL BAR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 goBtn.addEventListener('click', () => {
   if (activeTabId) navigateTo(activeTabId, urlInput.value);
 });
@@ -769,28 +1059,44 @@ urlInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && activeTabId) navigateTo(activeTabId, urlInput.value);
 });
 
-// ── NEW TAB ────────────────────────────────────────────────────────────────
+// â”€â”€ NEW TAB â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 newTabBtn.addEventListener('click', () => createTab());
 
-// ── BOOKMARKS ─────────────────────────────────────────────────────────────
+// â”€â”€ BOOKMARKS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function renderBookmarks() {
-  // Remove existing chips (not the label or add btn)
   bmBar.querySelectorAll('.bm-chip').forEach(el => el.remove());
+  ensureBookmarkIds(bookmarks);
 
-  bookmarks.forEach((bm, i) => {
+  bookmarks.forEach((bm) => {
+    const bid = bm.id;
     const chip = document.createElement('div');
     chip.className = 'bm-chip';
-    chip.innerHTML = `
-      <img src="${bm.icon}" onerror="this.style.display='none'" style="width:12px;height:12px;border-radius:2px"/>
-      ${bm.title}
-      <button class="bm-del" title="Remove">×</button>`;
+    const img = document.createElement('img');
+    img.src = bm.icon || '';
+    img.alt = '';
+    img.style.width = '12px';
+    img.style.height = '12px';
+    img.style.borderRadius = '2px';
+    img.onerror = function () { this.style.display = 'none'; };
+    const titleSpan = document.createElement('span');
+    titleSpan.textContent = bm.title || '';
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'bm-del';
+    del.title = 'Remove bookmark';
+    del.textContent = 'Ã—';
+    chip.appendChild(img);
+    chip.appendChild(titleSpan);
+    chip.appendChild(del);
     chip.addEventListener('click', (e) => {
-      if (e.target.classList.contains('bm-del')) {
-        bookmarks.splice(i, 1); saveBookmarks(); renderBookmarks();
-      } else {
-        if (activeTabId) navigateTo(activeTabId, bm.url);
-        else createTab(bm.url);
+      if (e.target.classList && e.target.classList.contains('bm-del')) {
+        bookmarks = bookmarks.filter((b) => b.id !== bid);
+        saveBookmarks();
+        renderBookmarks();
+        return;
       }
+      if (activeTabId) navigateTo(activeTabId, bm.url);
+      else createTab(bm.url);
     });
     bmBar.insertBefore(chip, addBmBtn);
   });
@@ -798,24 +1104,29 @@ function renderBookmarks() {
 
 addBmBtn.addEventListener('click', () => {
   const tab = tabs.find(t => t.id === activeTabId);
-  if (!tab || !tab.url) { alert('Navigate to a page first!'); return; }
+  if (!tab || !tab.url) { alert('Open a page first, then save it here.'); return; }
   const title = prompt('Bookmark name:', tab.title || new URL(tab.url).hostname);
   if (!title) return;
   const icon = `https://www.google.com/s2/favicons?sz=32&domain_url=${encodeURIComponent(tab.url)}`;
-  bookmarks.push({ title, url: tab.url, icon });
+  bookmarks.push({ id: uid(), title, url: tab.url, icon });
   saveBookmarks(); renderBookmarks();
 });
 
-// ── STATUS ────────────────────────────────────────────────────────────────
+// â”€â”€ STATUS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function setStatus(state, text) {
   statusDot.className = '';
   statusDot.classList.add(state);
   statusText.textContent = text;
 }
 
-// ── INIT ──────────────────────────────────────────────────────────────────
-renderBookmarks();
+// â”€â”€ INIT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+loadBookmarksAndTheme();
 createTab();
+document.getElementById('theme-toggle').addEventListener('click', function () {
+  applyTheme(getThemeKey() === 'light' ? 'dark' : 'light');
+  persistAll();
+});
+renderBookmarks();
 checkForUpdates();
 </script>
 </body>
